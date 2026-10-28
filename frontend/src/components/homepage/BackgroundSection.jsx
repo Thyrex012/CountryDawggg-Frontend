@@ -39,15 +39,15 @@ function BackgroundSection() {
                     </p>
                 </div>
                 <div className="relative min-h-80 overflow-hidden rounded-sm bg-black shadow-[8px_8px_0_0_#e53935] md:min-h-full">
-                    {/* <video
+                    <video
                         className="absolute inset-0 h-full w-full object-cover"
-                        src={scrawnySkateboard}
+                        src={"https://pub-3ad092f633014205937715a58168ca6a.r2.dev/videos/scrawny-skatboard-riding.mp4"}
                         autoPlay
                         muted
                         loop
                         playsInline
                         aria-label="A skateboarder riding"
-                    /> */}
+                    />
                 </div>
             </section>
             <FooterSection/>
