@@ -1,4 +1,4 @@
-import hoodieImage1 from "../assets/Countrydawggg-S6-1.png";
+import hoodieImage1 from "../assets/Countrydawggg-S6-1.PNG";
 import hoodieImage2 from "../assets/Countrydawggg-S6-2.png";
 
 const products = [
