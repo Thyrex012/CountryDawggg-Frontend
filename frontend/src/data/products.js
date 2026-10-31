@@ -4,16 +4,16 @@ import hoodieImage2 from "../assets/Countrydawggg-S6-2.PNG";
 const products = [
     {
         id: 1,
-        name: "Countrydawggg Shirt",
-        price: 29.99,
-        description: "A comfortable Countrydawggg branded shirt.",
+        name: "JACKET ‘YMMTMM6’",
+        price: 27.00,
+        description: "- 350 gsm\n- Colour: Black\n- French Terry fabric\n- Double zippers\n- 3 layer prints",
         src: hoodieImage1
     },
     {
         id: 2,
-        name: "Countrydawggg Hoodie",
-        price: 49.99,
-        description: "A stylish hoodie for everyday wear.",
+        name: "HOODIE ‘SKRÖNY SICKO SANTOS‘ V2",
+        price: 24.00,
+        description: "- Colour: Black\n- Cotton/polyester fabrics\n- Oversized fit (not cropped)\n- Side pockets",
         src: hoodieImage2
     }
 ];

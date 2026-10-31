@@ -16,12 +16,6 @@ function ProductCard({ product }) {
                     src={product.src}
                     alt={product.name}
                 />
-
-                <div className="bg-gray-500 w-full">
-                    <p className="flex justify-center items-center">
-                        ${product.price.toFixed(2)}
-                    </p>
-                </div>
             </div>
         </Link>
     );
