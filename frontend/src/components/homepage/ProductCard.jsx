@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import testShirt from "../../assets/test_shirt.png";
 
 function ProductCard({ product }) {
     return (
@@ -14,7 +13,7 @@ function ProductCard({ product }) {
 
                 <img
                     className="will-change-auto"
-                    src={testShirt}
+                    src={product.src}
                     alt={product.name}
                 />
 

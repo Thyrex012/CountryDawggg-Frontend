@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import testShirt from "../assets/test_shirt.png";
 import products from "../data/products.js";
 import Header from "../components/homepage/Header.jsx";
 import FooterSection from "../components/homepage/FooterSection.jsx";
@@ -53,7 +52,7 @@ function ProductView() {
                     <div className="w-full">
                         <div className="bg-gray-100 rounded-2xl overflow-hidden aspect-[4/5] flex items-center justify-center">
                             <img
-                                src={testShirt}
+                                src={product.src}
                                 alt={product.name}
                                 className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                             />
@@ -83,7 +82,7 @@ function ProductView() {
                                 Product Description
                             </h2>
 
-                            <p className="text-gray-600 leading-7">
+                            <p className="whitespace-pre-line leading-7">
                                 {product.description}
                             </p>
                         </div>
