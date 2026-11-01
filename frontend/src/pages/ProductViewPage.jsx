@@ -31,18 +31,22 @@ function ProductView() {
     }
 
     const handleAddToCart = () => {
+        const total = product.price * quantity;
+
         const message = `
-Hello Countrydawggg! I'd like to place an order.
+    Hello Countrydawggg! I'd like to place an order.
 
-Product: ${product.name}
-Price: $${product.price}
-Size: ${selectedSize}
-Quantity: ${quantity}
+    Product: ${product.name}
+    Price: $${product.price}
+    Size: ${selectedSize}
+    Quantity: ${quantity}
 
-Thank you!
+    Total: $${total}
+
+    Thank you!
         `.trim();
 
-        const telegramURL = 
+        const telegramURL =
             `https://t.me/L3VI04?text=${encodeURIComponent(message)}`;
 
         window.open(telegramURL, "_blank");
