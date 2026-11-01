@@ -32,14 +32,14 @@ function ProductView() {
 
     const handleAddToCart = () => {
         const message = `
-    Hello Countrydawggg! I'd like to place an order.
+Hello Countrydawggg! I'd like to place an order.
 
-    Product: ${product.name}
-    Price: $${product.price}
-    Size: ${selectedSize}
-    Quantity: ${quantity}
+Product: ${product.name}
+Price: $${product.price}
+Size: ${selectedSize}
+Quantity: ${quantity}
 
-    Thank you!
+Thank you!
         `.trim();
 
         const telegramURL = 
