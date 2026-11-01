@@ -31,15 +31,21 @@ function ProductView() {
     }
 
     const handleAddToCart = () => {
-        if (!selectedSize) {
-            alert("Please select a size before adding to cart.");
-            return;
-        }
+        const message = `
+    Hello Countrydawggg! I'd like to place an order.
 
-        // Connect your cart logic here.
-        alert(
-            `${product.name} (Size: ${selectedSize}, Quantity: ${quantity}) added to cart!`
-        );
+    Product: ${product.name}
+    Price: $${product.price}
+    Size: ${selectedSize}
+    Quantity: ${quantity}
+
+    Thank you!
+        `.trim();
+
+        const telegramURL = 
+            `https://t.me/L3VI04?text=${encodeURIComponent(message)}`;
+
+        window.open(telegramURL, "_blank");
     };
 
     return (
