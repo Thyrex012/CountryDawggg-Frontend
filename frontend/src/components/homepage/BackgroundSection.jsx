@@ -32,7 +32,7 @@ function BackgroundSection() {
                     <p className="mt-6 max-w-lg text-base leading-relaxed md:text-lg">
                         CountryDawggg began with a belief that everyday clothing shouldn't be simple and mundane.
                         Shaped by street culture, and the people around us, we make pieces that feel great and stylish.
-                        Those that won always comes from those that try, never stop trying and believing in yourself.
+                        Those that won always comes from those that try so never stop trying.
                     </p>
                     <p className="mt-5 font-mono text-sm font-bold uppercase tracking-wide">
                         Against the Ordinary
