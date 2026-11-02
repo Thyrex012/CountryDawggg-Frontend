@@ -24,15 +24,15 @@ function BackgroundSection() {
             <section className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-6 py-14 md:grid-cols-2 md:items-stretch md:gap-12 lg:px-8">
                 <div className="flex flex-col justify-center rounded-sm border border-black bg-red-600 p-8 text-white shadow-[8px_8px_0_0_#000] md:p-10">
                     <p className="font-mono text-xs font-bold tracking-[0.24em] uppercase">
-                        Born in Cambodia
+                        A LITTLE ABOUT US
                     </p>
                     <h2 className="mt-5 font-mono text-3xl font-black leading-tight uppercase md:text-4xl">
                         Made for the ones who move their own way.
                     </h2>
                     <p className="mt-6 max-w-lg text-base leading-relaxed md:text-lg">
                         CountryDawggg began with a belief that everyday clothing shouldn't be simple and mundane.
-                        Rooted in Cambodia, shaped by street culture, and the people around us,
-                        we make pieces that feel great and stylish.
+                        Shaped by street culture, and the people around us, we make pieces that feel great and stylish.
+                        Those that won always comes from those that try, never stop trying and believing in yourself.
                     </p>
                     <p className="mt-5 font-mono text-sm font-bold uppercase tracking-wide">
                         Against the Ordinary
