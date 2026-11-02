@@ -30,12 +30,12 @@ function BackgroundSection() {
                         Made for the ones who move their own way.
                     </h2>
                     <p className="mt-6 max-w-lg text-base leading-relaxed md:text-lg">
-                        CountryDawggg began with a belief that everyday clothing should carry character.
-                        Rooted in Cambodia and shaped by skate, street culture, and the people around us,
-                        we make pieces that feel honest, durable, and ready for whatever comes next.
+                        CountryDawggg began with a belief that everyday clothing shouldn't be simple and mundane.
+                        Rooted in Cambodia, shaped by street culture, and the people around us,
+                        we make pieces that feel great and stylish.
                     </p>
                     <p className="mt-5 font-mono text-sm font-bold uppercase tracking-wide">
-                        Wear your story. Back your people.
+                        Against the Ordinary
                     </p>
                 </div>
                 <div className="relative min-h-80 overflow-hidden rounded-sm bg-black shadow-[8px_8px_0_0_#e53935] md:min-h-full">
