@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import countryDawgggLogo from '../../assets/countrydawggg-logo.PNG'
+import countryDawgggLogo from '../../assets/purple-logo.png'
 import googleLogo from '../../assets/google.svg'
 
 function LoginCard({ onSwitch }) {
@@ -48,7 +48,18 @@ function LoginCard({ onSwitch }) {
             onSubmit={handleLogin}
             className="z-10 flex flex-col items-center bg-white p-3 gap-4 m-10 rounded-2xl md:rounded-none"
         >
-            <img className="animate-spin-y w-50" src={countryDawgggLogo} alt="Country Dawggg logo" />
+            <button
+                type="button"
+                onClick={() => navigate('/')}
+                className="flex w-50 justify-center [perspective:800px]"
+                aria-label="Go to homepage"
+            >
+                <img
+                    className="block w-full origin-center animate-spin-y"
+                    src={countryDawgggLogo}
+                    alt="Country Dawggg logo"
+                />
+            </button>
             <h1>Login to CountryDawggg</h1>
 
             <input

@@ -1,9 +1,11 @@
-import countryDawgggLogo from '../../assets/countrydawggg-logo.PNG';
+import { useNavigate } from 'react-router-dom'
+import countryDawgggLogo from '../../assets/purple-logo.png';
 import googleLogo from "../../assets/google.svg";
 import {isValidCambodianPhoneNumber, getCambodianCarrier} from "../../helper/cambodiaPhoneValidator.js"
 import {useState} from "react";
 
 function SignupCard({onSwitch}){
+    const navigate = useNavigate()
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [reEnterPassword, setReEnterPassword] = useState('')
@@ -66,7 +68,18 @@ function SignupCard({onSwitch}){
         onSubmit={handleSignup}
 
     >
-        <img className="animate-spin-y w-50" src={countryDawgggLogo} alt="Country Dawggg logo"/>
+        <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="flex w-50 justify-center [perspective:800px]"
+            aria-label="Go to homepage"
+        >
+            <img
+                className="block w-full origin-center animate-spin-y"
+                src={countryDawgggLogo}
+                alt="Country Dawggg logo"
+            />
+        </button>
         <h1>Signup for CountryDawggg</h1>
         <div className="flex flex-row gap-6 w-full">
             <input className="text-left p-2 rounded-2xl w-full border-1 border-black"
