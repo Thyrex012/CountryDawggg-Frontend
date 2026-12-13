@@ -118,7 +118,10 @@ function Header() {
                     {/* Close search button */}
                     <button
                         type="button"
-                        onClick={() => setIsSearchOpen(false)}
+                        onClick={() => {
+                            setSearchQuery('');
+                            setIsSearchOpen(false);
+                        }}
                         className={`absolute right-3 top-1/2 z-20 -translate-y-1/2 text-gray-600 transition-opacity duration-300 ${
                             isSearchOpen
                                 ? 'opacity-100'
@@ -132,7 +135,7 @@ function Header() {
                 </div>
 
                 {/* Account */}
-                {/* <button
+                <button
                     type="button"
                     onClick={() => navigate('/loginandsignup')}
                     className="flex min-h-11 min-w-8 items-center justify-center gap-2 text-xl transition-opacity hover:opacity-80 sm:text-sm sm:font-semibold sm:uppercase"
@@ -140,10 +143,10 @@ function Header() {
                 >
                     <FaUser className="shrink-0" />
                     <span className="hidden sm:inline">Account</span>
-                </button> */}
+                </button>
 
                 {/* Cart */}
-                {/* <button
+                <button
                     type="button"
                     onClick={() => navigate('/cart')}
                     className="flex min-h-11 min-w-8 items-center justify-center gap-2 text-xl transition-opacity hover:opacity-80 sm:text-sm sm:font-semibold sm:uppercase"
@@ -151,7 +154,7 @@ function Header() {
                 >
                     <FaShoppingCart className="shrink-0" />
                     <span className="hidden sm:inline">Cart</span>
-                </button> */}
+                </button>
 
             </div>
         </header>
