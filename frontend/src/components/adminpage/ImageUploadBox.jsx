@@ -2,7 +2,7 @@ import React, {useState, useRef, useEffect} from "react";
 import {Container} from "@mui/material";
 import AddToPhotosIcon from '@mui/icons-material/AddToPhotos';
 
-function ImageUploadBox(){
+function ImageUploadBox({ onChange }){
     const [image, setImage] = useState(null);
     const [previewUrl, setPreviewUrl] = useState(null);
     const fileInputRef = useRef(null);
@@ -11,7 +11,7 @@ function ImageUploadBox(){
         const file = e.target.files[0];
         if (file) {
             setImage(file);
-            console.log(file);
+            onChange?.(file);
         }
     };
 

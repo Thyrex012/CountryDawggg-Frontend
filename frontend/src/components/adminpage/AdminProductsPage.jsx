@@ -55,6 +55,7 @@ function AddProduct({ dialogOpen, onClose, onCreated, onError }) {
     const [category, setCategory] = useState("");
     const [price, setPrice] = useState("");
     const [stock, setStock] = useState({ S: "", M: "", L: "", XL: "" });
+    const [imageFile, setImageFile] = useState(null);
     const [submitting, setSubmitting] = useState(false);
     const [errors, setErrors] = useState({}); // { name?, price?, gender?, category? }
 
@@ -72,6 +73,7 @@ function AddProduct({ dialogOpen, onClose, onCreated, onError }) {
         setCategory("");
         setPrice("");
         setStock({ S: "", M: "", L: "", XL: "" });
+        setImageFile(null);
         setErrors({});
     }
 
@@ -91,6 +93,7 @@ function AddProduct({ dialogOpen, onClose, onCreated, onError }) {
         }
         if (!gender) next.gender = "Gender is required";
         if (!category) next.category = "Category is required";
+        if (!imageFile) next.image = "An image is required";
         setErrors(next);
         return Object.keys(next).length === 0;
     }
@@ -123,7 +126,21 @@ function AddProduct({ dialogOpen, onClose, onCreated, onError }) {
             }
 
             const created = await res.json();
-            onCreated?.(created);
+            const imageForm = new FormData();
+            imageForm.append("file", imageFile);
+
+            const imageRes = await fetch(`/api/products/${created.id}/image`, {
+                method: "POST",
+                credentials: "include",
+                body: imageForm,
+            });
+
+            if (!imageRes.ok) {
+                const body = await imageRes.json().catch(() => null);
+                throw new Error(body?.message || `Image upload failed (${imageRes.status})`);
+            }
+
+            onCreated?.(await imageRes.json());
             resetForm();
             onClose(false);
         } catch (error) {
@@ -201,7 +218,8 @@ function AddProduct({ dialogOpen, onClose, onCreated, onError }) {
                     </div>
 
                     <h5>Insert an image</h5>
-                    <ImageUploadBox />
+                    <ImageUploadBox onChange={setImageFile} />
+                    {errors.image && <p className="text-red-600 text-sm">{errors.image}</p>}
                     <TextField
                         label="Price"
                         type="number"
