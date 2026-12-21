@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import MenuItem from "@mui/material/MenuItem";
@@ -58,6 +58,8 @@ function AddProduct({ dialogOpen, onClose, onCreated, onError }) {
     const [imageFile, setImageFile] = useState(null);
     const [submitting, setSubmitting] = useState(false);
     const [errors, setErrors] = useState({}); // { name?, price?, gender?, category? }
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     const stockPayload = Object.fromEntries(
         Object.entries(stock).map(([size, qty]) => [
@@ -266,64 +268,259 @@ function AddProduct({ dialogOpen, onClose, onCreated, onError }) {
     );
 }
 
-function ProductCard() {}
+
+
+function ProductCard({ product }) {
+    // Backend returns stock as an array of objects.
+    const stock = product.stock ?? [];
+
+    // Calculate the total stock quantity.
+    const totalStock = stock.reduce(
+        (total, item) => total + Number(item.stockQuantity || 0),
+        0
+    );
+
+    return (
+        <div className="bg-white rounded-xl shadow-md p-5 border border-gray-200">
+
+            {/* Product image */}
+            <div className="w-full h-64 bg-gray-100 flex items-center justify-center">
+                {product.imageUrl ? (
+                    <img
+                        src={product.imageUrl}
+                        alt={product.name}
+                        className="w-full h-full object-contain"
+                    />
+                ) : (
+                    <p className="text-gray-400 text-sm">
+                        No image available
+                    </p>
+                )}
+            </div>
+
+            {/* Product information */}
+            <div className="mb-4">
+                <h2 className="text-lg font-bold text-gray-900">
+                    {product.name}
+                </h2>
+
+                <p className="text-sm text-gray-500 mt-1">
+                    {product.description}
+                </p>
+
+                <div className="flex justify-between items-center mt-3">
+                    <span className="text-red-600 font-bold text-lg">
+                        ${Number(product.price).toFixed(2)}
+                    </span>
+
+                    <span className="text-sm text-gray-500">
+                        {product.category}
+                    </span>
+                </div>
+            </div>
+
+            <hr className="border-gray-200 mb-4" />
+
+            {/* Stock information */}
+            <div>
+                <div className="flex justify-between items-center mb-3">
+                    <h3 className="font-semibold text-gray-800">
+                        Stock by size
+                    </h3>
+
+                    <span className="text-sm font-semibold text-gray-600">
+                        Total: {totalStock}
+                    </span>
+                </div>
+
+                <div className="grid grid-cols-4 gap-2">
+                    {stock.map((item) => {
+
+                        const qty = Number(item.stockQuantity || 0);
+
+                        return (
+                            <div
+                                key={item.id}
+                                className="bg-gray-50 rounded-lg p-3 text-center border border-gray-200"
+                            >
+                                <p className="text-sm font-bold text-gray-700">
+                                    {item.size}
+                                </p>
+
+                                <p className={`text-lg font-bold ${
+                                    qty === 0
+                                        ? "text-red-600"
+                                        : qty <= 5
+                                            ? "text-orange-500"
+                                            : "text-green-600"
+                                }`}>
+                                    {qty}
+                                </p>
+
+                                <p className="text-xs text-gray-400">
+                                    {qty === 0
+                                        ? "Sold out"
+                                        : qty <= 5
+                                            ? "Low stock"
+                                            : "In stock"}
+                                </p>
+                            </div>
+                        );
+                    })}
+                </div>
+
+                {stock.length === 0 && (
+                    <p className="text-sm text-gray-400">
+                        No stock information available.
+                    </p>
+                )}
+            </div>
+
+        </div>
+    );
+}
+
 
 function AdminProductsPage() {
-    // const [products, setProducts] = useState();
-    const [activeCategory, setActiveCategory] = useState("All");
-    const [query, setQuery] = useState("");
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
     const [dialogOpen, setDialogOpen] = useState(false);
-    // const [form, setForm] = useState(emptyForm);
     const [toast, setToast] = useState("");
 
-    function stockChip(stock) {
-        if (stock === 0) return { label: "Sold out", color: "error" };
-        if (stock <= 5) return { label: "Low stock", color: "warning" };
-        return { label: "In stock", color: "success" };
+    // Retrieve products from the backend
+    async function retrieve_products() {
+        try {
+            setLoading(true);
+            setError("");
+
+            const res = await fetch("/api/products", {
+                method: "GET",
+                credentials: "include",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            if (!res.ok) {
+                throw new Error(
+                    `Failed to retrieve products (${res.status})`
+                );
+            }
+
+            const data = await res.json();
+
+            setProducts(data);
+        } catch (error) {
+            setError(error.message || "Something went wrong");
+        } finally {
+            setLoading(false);
+        }
     }
+
+    // Retrieve products when the page first loads
+    useEffect(() => {
+        retrieve_products();
+    }, []);
 
     return (
         <div className="min-h-screen bg-red-400 px-8 py-8 flex-1">
+
+            {/* Page heading */}
             <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-900">
                         Welcome to the products page
                     </h1>
-                    <p className="text-sm text-gray-500 mt-1"></p>
+
+                    <p className="text-sm text-gray-700 mt-1">
+                        Manage your store products here.
+                    </p>
                 </div>
+
                 <Button
                     variant="contained"
                     startIcon={<Plus size={18} />}
                     onClick={() => setDialogOpen(true)}
                     sx={{
                         position: "fixed",
-                        top: 32, // px, matches your top-8
-                        right: 32, // px, matches your right-8
+                        top: 32,
+                        right: 32,
                         zIndex: 20,
                         backgroundColor: BRAND_RED,
                         textTransform: "none",
                         fontWeight: 600,
-                        "&:hover": { backgroundColor: BRAND_RED_DARK },
+                        "&:hover": {
+                            backgroundColor: BRAND_RED_DARK
+                        }
                     }}
                 >
                     Add product
                 </Button>
             </div>
-            <hr />
+
+            <hr className="my-6 border-gray-300" />
+
+            {/* Product list */}
+            {loading ? (
+                <p className="text-gray-900">
+                    Loading products...
+                </p>
+            ) : error ? (
+                <div className="bg-white rounded-lg p-5">
+                    <p className="text-red-600">{error}</p>
+
+                    <Button
+                        onClick={retrieve_products}
+                        variant="contained"
+                        sx={{ mt: 2 }}
+                    >
+                        Try again
+                    </Button>
+                </div>
+            ) : products.length === 0 ? (
+                <div className="bg-white rounded-xl p-8 text-center">
+                    <h2 className="text-xl font-semibold text-gray-800">
+                        No products found
+                    </h2>
+
+                    <p className="text-gray-500 mt-2">
+                        Start by adding your first product.
+                    </p>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                    {products.map((product) => (
+                        <ProductCard
+                            key={product.id}
+                            product={product}
+                        />
+                    ))}
+                </div>
+            )}
+
+            {/* Add product dialog */}
             <AddProduct
                 dialogOpen={dialogOpen}
                 onClose={() => setDialogOpen(false)}
-                onCreated={(created) => setToast(`${created.name} created`)}
+                onCreated={(created) => {
+                    setToast(`${created.name} created`);
+                    retrieve_products();
+                }}
                 onError={(msg) => setToast(msg)}
             />
+
+            {/* Notification */}
             <Snackbar
                 open={!!toast}
                 message={toast}
                 autoHideDuration={4000}
                 onClose={() => setToast("")}
             />
+
         </div>
     );
 }
+
 
 export default AdminProductsPage;
