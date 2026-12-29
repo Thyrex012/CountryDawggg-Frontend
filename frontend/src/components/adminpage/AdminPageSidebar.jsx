@@ -6,23 +6,17 @@ import InventoryAlertSVG from "../../assets/bell-solid-full.svg"
 import ChartSVG from "../../assets/chart-line-solid-full.svg"
 import SidebarItem from "./SidebarItem.jsx";
 import {useNavigate} from "react-router-dom";
+import { useAuth } from '../../context/AuthContext.jsx';
 
 function AdminPageSidebar(){
 
     const navigate = useNavigate();
+    const {user, logout} = useAuth();
 
-    const handleLogout = async () => {
-        try {
-            await fetch("/api/auth/logout", {
-                method: "POST",
-                credentials: "include", // required so the cookie is sent + the clearing cookie is accepted
-            });
-        } catch (err) {
-            console.error("Logout failed", err);
-        } finally {
-            navigate("/loginandsignup");
-        }
-    };
+    async function handleLogout() {
+        await logout();
+        navigate('/loginandsignup');
+    }
 
     return <nav className="flex flex-col h-screen w-56 bg-red-600 sticky top-0">
         <img className="" src={countryDawgggLogo}></img>

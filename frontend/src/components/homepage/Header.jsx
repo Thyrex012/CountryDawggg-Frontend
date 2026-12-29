@@ -1,16 +1,13 @@
 import { useNavigate } from 'react-router-dom';
 import countryDawgggLogo from '../../assets/countrydawggg-logo.PNG';
 import { useEffect, useRef, useState } from 'react';
-import {
-    FaSearch,
-    FaUser,
-    FaShoppingCart,
-    FaTimes
-} from 'react-icons/fa';
+import { FaSearch,FaUser,FaShoppingCart,FaTimes } from 'react-icons/fa';
+import { useAuth } from '../../context/AuthContext';
 
 function Header() {
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
+    const {user, loading } = useAuth();
 
     const navigate = useNavigate();
     const searchContainerRef = useRef(null);
@@ -137,12 +134,15 @@ function Header() {
                 {/* Account */}
                 <button
                     type="button"
-                    onClick={() => navigate('/loginandsignup')}
+                    onClick={() => navigate(user ? '/account' : '/loginandsignup')}
                     className="flex min-h-11 min-w-8 items-center justify-center gap-2 text-xl transition-opacity hover:opacity-80 sm:text-sm sm:font-semibold sm:uppercase"
-                    aria-label="Account"
+                    aria-label={user ? `Account: ${user.firstName}` : 'Account'}
                 >
                     <FaUser className="shrink-0" />
-                    <span className="hidden sm:inline">Account</span>
+
+                    <span className="hidden sm:inline">
+                        {loading ? 'Account' : user ? user.firstName : 'Account'}
+                    </span>
                 </button>
 
                 {/* Cart */}

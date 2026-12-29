@@ -1,7 +1,9 @@
+
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import countryDawgggLogo from '../../assets/purple-logo.png'
 import googleLogo from '../../assets/google.svg'
+import { useAuth } from '../../context/AuthContext'
 
 function LoginCard({ onSwitch }) {
     const navigate = useNavigate()
@@ -10,37 +12,34 @@ function LoginCard({ onSwitch }) {
     const [error, setError] = useState('')
     const [isLoading, setIsLoading] = useState(false)
 
-    function handleGoogleLogin() {
-        window.location.href = 'http://localhost:8080/oauth2/authorization/google'
-    }
+    const { login } = useAuth()
 
     async function handleLogin(event) {
-        event.preventDefault() // prevents the page from refreshing
+        event.preventDefault()
+
         setError('')
         setIsLoading(true)
 
         try {
-            const response = await fetch('/api/auth/login', {
-                method: 'POST',
-                credentials: 'include',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ email, password }),
-            })
+            const userData = await login(email, password)
 
-            if (!response.ok) {
-                throw new Error('Invalid email or password')
+            if (userData.role === 'ADMIN') {
+                navigate('/admin')
+            } else {
+                navigate('/')
             }
 
-            const user = await response.json()
+        } catch (error) {
+            setError(error.message)
 
-            navigate(user.role === 'ADMIN' ? '/admin' : '/')
-        } catch (err) {
-            setError(err.message)
         } finally {
             setIsLoading(false)
         }
+    }
+
+    function handleGoogleLogin() {
+        window.location.href =
+            'http://localhost:8080/oauth2/authorization/google'
     }
 
     return (
@@ -60,6 +59,7 @@ function LoginCard({ onSwitch }) {
                     alt="Country Dawggg logo"
                 />
             </button>
+
             <h1>Login to CountryDawggg</h1>
 
             <input
@@ -92,16 +92,28 @@ function LoginCard({ onSwitch }) {
 
             <div className="flex flex-row justify-center items-center text-2xl gap-2">
                 <span>or login with </span>
-                <button onClick={handleGoogleLogin} type="button" className="flex items-center justify-center">
-                    <img className="w-10 h-10" src={googleLogo} alt="Google logo" />
+
+                <button
+                    onClick={handleGoogleLogin}
+                    type="button"
+                    className="flex items-center justify-center"
+                >
+                    <img
+                        className="w-10 h-10"
+                        src={googleLogo}
+                        alt="Google logo"
+                    />
                 </button>
             </div>
 
             <h3>
                 Dont have an account?{' '}
-                <span onClick={onSwitch} className="text-blue-500 underline cursor-pointer">
-          Signup
-        </span>
+                <span
+                    onClick={onSwitch}
+                    className="text-blue-500 underline cursor-pointer"
+                >
+                    Signup
+                </span>
             </h3>
         </form>
     )
