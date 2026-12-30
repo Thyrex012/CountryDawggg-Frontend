@@ -57,8 +57,7 @@ function AddProduct({ dialogOpen, onClose, onCreated, onError }) {
     const [stock, setStock] = useState({ S: "", M: "", L: "", XL: "" });
     const [imageFile, setImageFile] = useState(null);
     const [submitting, setSubmitting] = useState(false);
-    const [errors, setErrors] = useState({}); // { name?, price?, gender?, category? }
-    const [products, setProducts] = useState([]);
+    const [errors, setErrors] = useState({});
     const [loading, setLoading] = useState(true);
 
     const stockPayload = Object.fromEntries(
@@ -80,34 +79,42 @@ function AddProduct({ dialogOpen, onClose, onCreated, onError }) {
     }
 
     function handleClose() {
-        if (submitting) return; // don't allow closing mid-request
+        if (submitting) return;
         resetForm();
         onClose(false);
     }
 
     function validate() {
         const next = {};
+
         if (!name.trim()) next.name = "Name is required";
+
         if (price === "" || price === null) {
             next.price = "Price is required";
         } else if (Number.isNaN(Number(price)) || Number(price) <= 0) {
             next.price = "Enter a valid price";
         }
+
         if (!gender) next.gender = "Gender is required";
         if (!category) next.category = "Category is required";
         if (!imageFile) next.image = "An image is required";
+
         setErrors(next);
         return Object.keys(next).length === 0;
     }
 
     async function handleSubmit() {
         if (submitting) return;
+
         if (!validate()) {
             onError?.("Please fill in the required fields");
             return;
         }
+
         setSubmitting(true);
+
         try {
+            // Step 1: Create the product
             const res = await fetch("/api/products", {
                 method: "POST",
                 credentials: "include",
@@ -124,27 +131,39 @@ function AddProduct({ dialogOpen, onClose, onCreated, onError }) {
 
             if (!res.ok) {
                 const body = await res.json().catch(() => null);
-                throw new Error(body?.message || `Request failed (${res.status})`);
+                throw new Error(
+                    body?.message || `Request failed (${res.status})`
+                );
             }
 
             const created = await res.json();
+
+            // Step 2: Upload the product image
             const imageForm = new FormData();
             imageForm.append("file", imageFile);
 
-            const imageRes = await fetch(`/api/products/${created.id}/image`, {
-                method: "POST",
-                credentials: "include",
-                body: imageForm,
-            });
+            const imageRes = await fetch(
+                `/api/products/${created.id}/image`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                    body: imageForm,
+                }
+            );
 
             if (!imageRes.ok) {
                 const body = await imageRes.json().catch(() => null);
-                throw new Error(body?.message || `Image upload failed (${imageRes.status})`);
+                throw new Error(
+                    body?.message || `Image upload failed (${imageRes.status})`
+                );
             }
 
+            // Step 3: Notify the parent component
             onCreated?.(await imageRes.json());
+
             resetForm();
             onClose(false);
+
         } catch (error) {
             onError?.(error.message || "Failed to create product");
         } finally {
@@ -155,35 +174,49 @@ function AddProduct({ dialogOpen, onClose, onCreated, onError }) {
     return (
         <Dialog open={dialogOpen} onClose={handleClose}>
             <DialogTitle>Fill in the product details</DialogTitle>
+
             <DialogContent>
                 <div className="flex flex-col gap-3">
+
                     <TextField
                         label="Name"
                         variant="outlined"
                         value={name}
                         onChange={(e) => {
                             setName(e.target.value);
-                            if (errors.name) setErrors((p) => ({ ...p, name: undefined }));
+                            if (errors.name) {
+                                setErrors((p) => ({
+                                    ...p,
+                                    name: undefined
+                                }));
+                            }
                         }}
                         error={!!errors.name}
                         helperText={errors.name}
                         required
                     />
+
                     <TextField
                         label="Description"
                         variant="outlined"
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                     />
+
                     <div className="flex flex-row gap-3">
+
                         <TextField
                             select
                             label="Gender"
                             value={gender}
                             onChange={(e) => {
                                 setGender(e.target.value);
-                                if (errors.gender)
-                                    setErrors((p) => ({ ...p, gender: undefined }));
+                                if (errors.gender) {
+                                    setErrors((p) => ({
+                                        ...p,
+                                        gender: undefined
+                                    }));
+                                }
                             }}
                             error={!!errors.gender}
                             helperText={errors.gender}
@@ -203,8 +236,12 @@ function AddProduct({ dialogOpen, onClose, onCreated, onError }) {
                             value={category}
                             onChange={(e) => {
                                 setCategory(e.target.value);
-                                if (errors.category)
-                                    setErrors((p) => ({ ...p, category: undefined }));
+                                if (errors.category) {
+                                    setErrors((p) => ({
+                                        ...p,
+                                        category: undefined
+                                    }));
+                                }
                             }}
                             error={!!errors.category}
                             helperText={errors.category}
@@ -217,29 +254,54 @@ function AddProduct({ dialogOpen, onClose, onCreated, onError }) {
                                 </MenuItem>
                             ))}
                         </TextField>
+
                     </div>
 
                     <h5>Insert an image</h5>
+
                     <ImageUploadBox onChange={setImageFile} />
-                    {errors.image && <p className="text-red-600 text-sm">{errors.image}</p>}
+
+                    {errors.image && (
+                        <p className="text-red-600 text-sm">
+                            {errors.image}
+                        </p>
+                    )}
+
                     <TextField
                         label="Price"
                         type="number"
                         variant="outlined"
-                        slotProps={{ htmlInput: { min: 10, max: 40, step:"0.01" },
+                        slotProps={{
+                            htmlInput: {
+                                min: 10,
+                                max: 40,
+                                step: "0.01"
+                            },
                             input: {
-                                startAdornment: <InputAdornment position="start">$</InputAdornment>,
-                            },}}
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        $
+                                    </InputAdornment>
+                                ),
+                            },
+                        }}
                         value={price}
                         onChange={(e) => {
                             setPrice(e.target.value);
-                            if (errors.price) setErrors((p) => ({ ...p, price: undefined }));
+                            if (errors.price) {
+                                setErrors((p) => ({
+                                    ...p,
+                                    price: undefined
+                                }));
+                            }
                         }}
                         error={!!errors.price}
                         helperText={errors.price}
                         required
                     />
+
                     <p>Stock amount</p>
+
                     <div className="flex flex-row gap-3">
                         {["S", "M", "L", "XL"].map((size) => (
                             <TextField
@@ -248,12 +310,18 @@ function AddProduct({ dialogOpen, onClose, onCreated, onError }) {
                                 label={size}
                                 value={stock[size]}
                                 onChange={(e) =>
-                                    setStock((prev) => ({ ...prev, [size]: e.target.value }))
+                                    setStock((prev) => ({
+                                        ...prev,
+                                        [size]: e.target.value
+                                    }))
                                 }
-                                slotProps={{ htmlInput: { min: 0 } }}
+                                slotProps={{
+                                    htmlInput: { min: 0 }
+                                }}
                             />
                         ))}
                     </div>
+
                     <Button
                         onClick={handleSubmit}
                         disabled={submitting}
@@ -262,6 +330,7 @@ function AddProduct({ dialogOpen, onClose, onCreated, onError }) {
                     >
                         {submitting ? "Creating…" : "Create Product"}
                     </Button>
+
                 </div>
             </DialogContent>
         </Dialog>
@@ -269,14 +338,19 @@ function AddProduct({ dialogOpen, onClose, onCreated, onError }) {
 }
 
 
+// --------------------------------------------------
+// Product Card
+// --------------------------------------------------
 
 function ProductCard({ product }) {
-    // Backend returns stock as an array of objects.
-    const stock = product.stock ?? [];
 
-    // Calculate the total stock quantity.
-    const totalStock = stock.reduce(
-        (total, item) => total + Number(item.stockQuantity || 0),
+    // Stock is now an object:
+    // { S: 5, M: 10, L: 8, XL: 3 }
+    const stock = product.stock ?? {};
+
+    // Calculate the total stock quantity
+    const totalStock = Object.values(stock).reduce(
+        (total, quantity) => total + Number(quantity),
         0
     );
 
@@ -300,6 +374,7 @@ function ProductCard({ product }) {
 
             {/* Product information */}
             <div className="mb-4">
+
                 <h2 className="text-lg font-bold text-gray-900">
                     {product.name}
                 </h2>
@@ -309,6 +384,7 @@ function ProductCard({ product }) {
                 </p>
 
                 <div className="flex justify-between items-center mt-3">
+
                     <span className="text-red-600 font-bold text-lg">
                         ${Number(product.price).toFixed(2)}
                     </span>
@@ -316,6 +392,7 @@ function ProductCard({ product }) {
                     <span className="text-sm text-gray-500">
                         {product.category}
                     </span>
+
                 </div>
             </div>
 
@@ -323,7 +400,9 @@ function ProductCard({ product }) {
 
             {/* Stock information */}
             <div>
+
                 <div className="flex justify-between items-center mb-3">
+
                     <h3 className="font-semibold text-gray-800">
                         Stock by size
                     </h3>
@@ -331,20 +410,23 @@ function ProductCard({ product }) {
                     <span className="text-sm font-semibold text-gray-600">
                         Total: {totalStock}
                     </span>
+
                 </div>
 
                 <div className="grid grid-cols-4 gap-2">
-                    {stock.map((item) => {
 
-                        const qty = Number(item.stockQuantity || 0);
+                    {Object.entries(stock).map(([size, quantity]) => {
+
+                        const qty = Number(quantity);
 
                         return (
                             <div
-                                key={item.id}
+                                key={size}
                                 className="bg-gray-50 rounded-lg p-3 text-center border border-gray-200"
                             >
+
                                 <p className="text-sm font-bold text-gray-700">
-                                    {item.size}
+                                    {size}
                                 </p>
 
                                 <p className={`text-lg font-bold ${
@@ -364,16 +446,19 @@ function ProductCard({ product }) {
                                             ? "Low stock"
                                             : "In stock"}
                                 </p>
+
                             </div>
                         );
                     })}
+
                 </div>
 
-                {stock.length === 0 && (
+                {Object.keys(stock).length === 0 && (
                     <p className="text-sm text-gray-400">
                         No stock information available.
                     </p>
                 )}
+
             </div>
 
         </div>
@@ -381,19 +466,28 @@ function ProductCard({ product }) {
 }
 
 
+// --------------------------------------------------
+// Admin Products Page
+// --------------------------------------------------
+
 function AdminProductsPage() {
+
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [dialogOpen, setDialogOpen] = useState(false);
     const [toast, setToast] = useState("");
 
-    // Retrieve products from the backend
+
+    // Retrieve products and their stock from the backend
     async function retrieve_products() {
+
         try {
+
             setLoading(true);
             setError("");
 
+            // Step 1: Retrieve all products
             const res = await fetch("/api/products", {
                 method: "GET",
                 credentials: "include",
@@ -410,25 +504,71 @@ function AdminProductsPage() {
 
             const data = await res.json();
 
-            setProducts(data);
+
+            // Step 2: Retrieve stock for every product
+            const productsWithStock = await Promise.all(
+
+                data.map(async (product) => {
+
+                    const stockRes = await fetch(
+                        `/api/products/${product.id}/stock`,
+                        {
+                            method: "GET",
+                            credentials: "include",
+                            headers: {
+                                "Accept": "application/json"
+                            }
+                        }
+                    );
+
+                    if (!stockRes.ok) {
+                        throw new Error(
+                            `Failed to retrieve stock for ${product.name} (${stockRes.status})`
+                        );
+                    }
+
+                    const stockData = await stockRes.json();
+
+                    // Step 3: Combine product data with its stock
+                    return {
+                        ...product,
+                        stock: stockData.stock
+                    };
+
+                })
+
+            );
+
+
+            // Step 4: Save products with stock into React state
+            setProducts(productsWithStock);
+
         } catch (error) {
+
             setError(error.message || "Something went wrong");
+
         } finally {
+
             setLoading(false);
+
         }
     }
+
 
     // Retrieve products when the page first loads
     useEffect(() => {
         retrieve_products();
     }, []);
 
+
     return (
         <div className="min-h-screen bg-red-400 px-8 py-8 flex-1">
 
             {/* Page heading */}
             <div className="flex items-start justify-between gap-4 flex-wrap">
+
                 <div>
+
                     <h1 className="text-3xl font-bold text-gray-900">
                         Welcome to the products page
                     </h1>
@@ -436,6 +576,7 @@ function AdminProductsPage() {
                     <p className="text-sm text-gray-700 mt-1">
                         Manage your store products here.
                     </p>
+
                 </div>
 
                 <Button
@@ -457,18 +598,26 @@ function AdminProductsPage() {
                 >
                     Add product
                 </Button>
+
             </div>
 
             <hr className="my-6 border-gray-300" />
 
+
             {/* Product list */}
             {loading ? (
+
                 <p className="text-gray-900">
                     Loading products...
                 </p>
+
             ) : error ? (
+
                 <div className="bg-white rounded-lg p-5">
-                    <p className="text-red-600">{error}</p>
+
+                    <p className="text-red-600">
+                        {error}
+                    </p>
 
                     <Button
                         onClick={retrieve_products}
@@ -477,9 +626,13 @@ function AdminProductsPage() {
                     >
                         Try again
                     </Button>
+
                 </div>
+
             ) : products.length === 0 ? (
+
                 <div className="bg-white rounded-xl p-8 text-center">
+
                     <h2 className="text-xl font-semibold text-gray-800">
                         No products found
                     </h2>
@@ -487,17 +640,24 @@ function AdminProductsPage() {
                     <p className="text-gray-500 mt-2">
                         Start by adding your first product.
                     </p>
+
                 </div>
+
             ) : (
+
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+
                     {products.map((product) => (
                         <ProductCard
                             key={product.id}
                             product={product}
                         />
                     ))}
+
                 </div>
+
             )}
+
 
             {/* Add product dialog */}
             <AddProduct
@@ -509,6 +669,7 @@ function AdminProductsPage() {
                 }}
                 onError={(msg) => setToast(msg)}
             />
+
 
             {/* Notification */}
             <Snackbar
