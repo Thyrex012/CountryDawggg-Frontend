@@ -5,6 +5,7 @@ import AdminPage from "./pages/AdminPage.jsx";
 import ProductView from "./pages/ProductViewPage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import AccountPage from "./pages/AccountPage.jsx";
+import CartPage from "./pages/CartPage.jsx";
 
 
 
@@ -17,6 +18,7 @@ function App() {
                 <Route path="/loginandsignup" element={<LoginAndSignup/>}/>
                 <Route path="/admin" element={<ProtectedRoute><AdminPage/></ProtectedRoute>}/>
                 <Route path="/account" element={<ProtectedRoute><AccountPage/></ProtectedRoute>}/>
+                <Route path="/Cart" element={<CartPage/>}/>
             </Routes>
         </div>
     )

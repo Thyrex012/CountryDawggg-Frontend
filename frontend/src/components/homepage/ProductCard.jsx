@@ -4,18 +4,32 @@ function ProductCard({ product }) {
     return (
         <Link
             to={`/products/${product.id}`}
-            className="block"
-            style={{ textDecoration: "none", color: "inherit" }}
+            className="block no-underline !no-underline text-inherit"
         >
-            <div className="flex flex-col items-center font-mono text-lg text-black shadow-2xl cursor-pointer hover:shadow-xl transition">
-                
-                <p className="m-0 pb-1">{product.name}</p>
+            <div className="flex flex-col items-center font-mono text-black text-center shadow-2xl cursor-pointer hover:shadow-xl transition rounded-lg overflow-hidden">
 
-                <img
-                    className="will-change-auto"
-                    src={product.src}
-                    alt={product.name}
-                />
+                <div className="w-full aspect-square bg-gray-100 flex items-center justify-center">
+                    <img
+                        className="w-full h-full object-contain"
+                        src={product.imageUrl}
+                        alt={product.name}
+                        loading="lazy"
+                    />
+                </div>
+
+                <div className="w-full bg-red-600 text-white">
+                    <div className="w-full p-3 text-center">
+                        <p className="m-0 text-base font-semibold">
+                            {product.name}
+                        </p>
+
+                        <p className="m-0 mt-1 text-sm">
+                            ${Number(product.price).toFixed(2)}
+                        </p>
+                    </div>
+                </div>
+
+
             </div>
         </Link>
     );
